@@ -22,19 +22,26 @@
     let snake = [{ x: 10, y: 10 }];
     let dx = 1, dy = 0;              // current direction
     let food = placeFood();
-    let powerUp = null;              // yellow item, or null when none is on the board
+    let powerUp = null;              // { x, y, type } or null when none is on the board
     let score = 0;
 
     let timer;                       // interval that drives the game loop
+
     let slowTimeout = null;          // timeout that restores normal speed
     let slowActive = false;          // true while slow motion is on
 
-    // Pick a random square that is not on the snake
+    let shieldTimeout = null;        // timeout that turns off the shield
+    let shieldActive = false;        // true while the shield is on
+
+    // Pick a random square that is not on the snake or the power-up
     function placeFood() {
       let spot;
       do {
         spot = { x: Math.floor(Math.random() * tiles), y: Math.floor(Math.random() * tiles) };
-      } while (snake.some(s => s.x === spot.x && s.y === spot.y));
+      } while (
+        snake.some(s => s.x === spot.x && s.y === spot.y) ||
+        (powerUp && powerUp.x === spot.x && powerUp.y === spot.y)
+      );
       return spot;
     }
 
@@ -53,13 +60,21 @@
     function update() {
       const head = { x: snake[0].x + dx, y: snake[0].y + dy };
 
-      // Hitting a wall or yourself ends the game
+      // Hitting a wall or yourself ends the game, unless the shield is active
       const hitWall = head.x < 0 || head.y < 0 || head.x >= tiles || head.y >= tiles;
       const hitSelf = snake.some(s => s.x === head.x && s.y === head.y);
       if (hitWall || hitSelf) {
-        alert("Game over! Score: " + score);
-        location.reload();
-        return;
+        if (shieldActive) {
+          // Shield absorbs one collision: wrap through a wall, or pass through the body
+          shieldActive = false;
+          clearTimeout(shieldTimeout);
+          head.x = (head.x + tiles) % tiles;
+          head.y = (head.y + tiles) % tiles;
+        } else {
+          alert("Game over! Score: " + score);
+          location.reload();
+          return;
+        }
       }
 
       snake.unshift(head);
@@ -68,21 +83,31 @@
         score++;
         document.getElementById("score").textContent = score;
         food = placeFood();
-        if (!powerUp && Math.random() < 0.5) powerUp = placeFood();  // 50% chance
+        if (!powerUp && Math.random() < 0.5) {       // 50% chance of a power-up
+          powerUp = { ...placeFood(), type: Math.random() < 0.5 ? "slow" : "shield" };
+        }
       } else {
         snake.pop();
       }
 
-      // Collecting the slow-motion power-up
+      // Collecting a power-up
       if (powerUp && head.x === powerUp.x && head.y === powerUp.y) {
+        if (powerUp.type === "slow") {
+          slowActive = true;
+          setSpeed(250);                                  // slow motion
+          clearTimeout(slowTimeout);                      // cancel any earlier timer
+          slowTimeout = setTimeout(() => {
+            setSpeed(120);                                // back to normal speed
+            slowActive = false;
+          }, 5000);
+        } else if (powerUp.type === "shield") {
+          shieldActive = true;
+          clearTimeout(shieldTimeout);                    // restart the shield timer
+          shieldTimeout = setTimeout(() => {
+            shieldActive = false;
+          }, 8000);                                       // shield lasts 8 seconds
+        }
         powerUp = null;
-        slowActive = true;
-        setSpeed(250);                                  // slow motion
-        clearTimeout(slowTimeout);                      // cancel any earlier timer
-        slowTimeout = setTimeout(() => {
-          setSpeed(120);                                // back to normal speed
-          slowActive = false;
-        }, 5000);
       }
 
       draw();
@@ -91,9 +116,9 @@
     function draw() {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-      // Yellow power-up with a white outline so it stands out
+      // Power-up with a white outline so it stands out
       if (powerUp) {
-        ctx.fillStyle = "#f9a825";
+        ctx.fillStyle = powerUp.type === "slow" ? "#f9a825" : "#29b6f6";
         ctx.fillRect(powerUp.x * size, powerUp.y * size, size - 1, size - 1);
         ctx.strokeStyle = "#ffffff";
         ctx.lineWidth = 2;
@@ -105,10 +130,15 @@
       ctx.fillStyle = "#c62828";
       ctx.fillRect(food.x * size, food.y * size, size - 1, size - 1);
 
+      // Status messages
+      ctx.font = "bold 16px Arial";
       if (slowActive) {
         ctx.fillStyle = "#e65100";
-        ctx.font = "bold 16px Arial";
         ctx.fillText("SLOW MOTION", 10, 20);
+      }
+      if (shieldActive) {
+        ctx.fillStyle = "#0277bd";
+        ctx.fillText("SHIELD ON", 10, 40);
       }
     }
 
