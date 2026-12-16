@@ -84,10 +84,7 @@
         document.getElementById("score").textContent = score;
         food = placeFood();
         if (!powerUp && Math.random() < 0.5) {       // 50% chance of a power-up
-          // TEST LINE: forces every power-up to be a shield. Change back after testing.
-          powerUp = { ...placeFood(), type: "shield" };
-          // Normal version:
-          // powerUp = { ...placeFood(), type: Math.random() < 0.5 ? "slow" : "shield" };
+          powerUp = { ...placeFood(), type: Math.random() < 0.5 ? "slow" : "shield" };
         }
       } else {
         snake.pop();
