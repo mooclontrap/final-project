@@ -27,9 +27,15 @@
 
     let timer;                       // interval that drives the game loop
     let slowTimeout = null;          // timeout that restores normal speed
+    let slowActive = false;          // true while slow motion is on
 
+    // Pick a random square that is not on the snake
     function placeFood() {
-      return { x: Math.floor(Math.random() * tiles), y: Math.floor(Math.random() * tiles) };
+      let spot;
+      do {
+        spot = { x: Math.floor(Math.random() * tiles), y: Math.floor(Math.random() * tiles) };
+      } while (snake.some(s => s.x === spot.x && s.y === spot.y));
+      return spot;
     }
 
     document.addEventListener("keydown", (e) => {
@@ -62,7 +68,7 @@
         score++;
         document.getElementById("score").textContent = score;
         food = placeFood();
-        if (!powerUp && Math.random() < 0.3) powerUp = placeFood();  // 30% chance
+        if (!powerUp && Math.random() < 0.5) powerUp = placeFood();  // 50% chance
       } else {
         snake.pop();
       }
@@ -70,9 +76,13 @@
       // Collecting the slow-motion power-up
       if (powerUp && head.x === powerUp.x && head.y === powerUp.y) {
         powerUp = null;
-        setSpeed(200);                                  // slow motion
+        slowActive = true;
+        setSpeed(250);                                  // slow motion
         clearTimeout(slowTimeout);                      // cancel any earlier timer
-        slowTimeout = setTimeout(() => setSpeed(120), 5000);  // normal speed after 5 seconds
+        slowTimeout = setTimeout(() => {
+          setSpeed(120);                                // back to normal speed
+          slowActive = false;
+        }, 5000);
       }
 
       draw();
@@ -81,15 +91,25 @@
     function draw() {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
+      // Yellow power-up with a white outline so it stands out
       if (powerUp) {
         ctx.fillStyle = "#f9a825";
         ctx.fillRect(powerUp.x * size, powerUp.y * size, size - 1, size - 1);
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(powerUp.x * size + 1, powerUp.y * size + 1, size - 3, size - 3);
       }
 
       ctx.fillStyle = "#2e7d32";
       snake.forEach(s => ctx.fillRect(s.x * size, s.y * size, size - 1, size - 1));
       ctx.fillStyle = "#c62828";
       ctx.fillRect(food.x * size, food.y * size, size - 1, size - 1);
+
+      if (slowActive) {
+        ctx.fillStyle = "#e65100";
+        ctx.font = "bold 16px Arial";
+        ctx.fillText("SLOW MOTION", 10, 20);
+      }
     }
 
     setSpeed(120);                   // start the game at normal speed
