@@ -21,8 +21,8 @@
 
     let snake = [{ x: 10, y: 10 }];
     let dx = 1, dy = 0;              // current direction
-    let food = placeFood();
     let powerUp = null;              // { x, y, type } or null when none is on the board
+    let food = placeFood();          // must come after powerUp is declared
     let score = 0;
 
     let timer;                       // interval that drives the game loop
