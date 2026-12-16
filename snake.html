@@ -22,7 +22,11 @@
     let snake = [{ x: 10, y: 10 }];
     let dx = 1, dy = 0;              // current direction
     let food = placeFood();
+    let powerUp = null;              // yellow item, or null when none is on the board
     let score = 0;
+
+    let timer;                       // interval that drives the game loop
+    let slowTimeout = null;          // timeout that restores normal speed
 
     function placeFood() {
       return { x: Math.floor(Math.random() * tiles), y: Math.floor(Math.random() * tiles) };
@@ -34,6 +38,11 @@
       if (e.key === "ArrowLeft" && dx !== 1)  { dx = -1; dy = 0; }
       if (e.key === "ArrowRight" && dx !== -1){ dx = 1; dy = 0; }
     });
+
+    function setSpeed(ms) {
+      clearInterval(timer);
+      timer = setInterval(update, ms);
+    }
 
     function update() {
       const head = { x: snake[0].x + dx, y: snake[0].y + dy };
@@ -53,21 +62,37 @@
         score++;
         document.getElementById("score").textContent = score;
         food = placeFood();
+        if (!powerUp && Math.random() < 0.3) powerUp = placeFood();  // 30% chance
       } else {
         snake.pop();
       }
+
+      // Collecting the slow-motion power-up
+      if (powerUp && head.x === powerUp.x && head.y === powerUp.y) {
+        powerUp = null;
+        setSpeed(200);                                  // slow motion
+        clearTimeout(slowTimeout);                      // cancel any earlier timer
+        slowTimeout = setTimeout(() => setSpeed(120), 5000);  // normal speed after 5 seconds
+      }
+
       draw();
     }
 
     function draw() {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      if (powerUp) {
+        ctx.fillStyle = "#f9a825";
+        ctx.fillRect(powerUp.x * size, powerUp.y * size, size - 1, size - 1);
+      }
+
       ctx.fillStyle = "#2e7d32";
       snake.forEach(s => ctx.fillRect(s.x * size, s.y * size, size - 1, size - 1));
       ctx.fillStyle = "#c62828";
       ctx.fillRect(food.x * size, food.y * size, size - 1, size - 1);
     }
 
-    setInterval(update, 120);        // game speed in milliseconds
+    setSpeed(120);                   // start the game at normal speed
   </script>
 </body>
 </html>
