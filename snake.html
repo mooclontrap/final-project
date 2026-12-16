@@ -22,7 +22,7 @@
     let snake = [{ x: 10, y: 10 }];
     let dx = 1, dy = 0;              // current direction
     let powerUp = null;              // { x, y, type } or null when none is on the board
-    let food = placeFood();          // must come after powerUp is declared
+    let food = null;                 // set near the bottom of the script
     let score = 0;
 
     let timer;                       // interval that drives the game loop
@@ -145,7 +145,9 @@
       }
     }
 
-    setSpeed(120);                   // start the game at normal speed
+    // Start the game: place the first food, then begin the loop
+    food = placeFood();
+    setSpeed(120);
   </script>
 </body>
 </html>
