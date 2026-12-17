@@ -79,3 +79,29 @@ ul ul li {
   font-weight: normal;
   margin-bottom: 4px;
 }
+
+/* Video and chart wrapper */
+.video-wrap {
+  max-width: 100%;
+  text-align: center;
+}
+
+.video-wrap iframe {
+  max-width: 100%;
+}
+
+/* NES photo */
+.retro-img {
+  display: block;
+  width: 100%;
+  max-width: 350px;
+  height: auto;
+  margin: 0 auto;
+  border: 3px solid #e94560;
+}
+
+.caption {
+  text-align: center;
+  font-style: italic;
+  color: #bbbbbb;
+}
