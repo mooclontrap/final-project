@@ -1,0 +1,81 @@
+/* Page background and default text */
+body {
+  font-family: "Courier New", Courier, monospace;
+  color: #e6e6e6;
+  background-color: #1b1b2f;
+  margin: 0;
+}
+
+/* Layout divs */
+.wrapper {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+.site-header {
+  background-color: #162447;
+  border: 4px solid #e94560;
+  padding: 20px;
+  text-align: center;
+}
+
+.panel {
+  background-color: #0f3460;
+  border: 3px solid #e94560;
+  padding: 16px 24px;
+  margin: 20px 0;
+}
+
+.site-footer {
+  text-align: center;
+  color: #bbbbbb;
+  padding: 12px;
+  border-top: 2px solid #e94560;
+}
+
+/* Headings */
+h1 {
+  font-family: Impact, "Arial Black", sans-serif;
+  color: #ffd300;
+  font-size: 2.5rem;
+  letter-spacing: 2px;
+  margin: 0;
+}
+
+h2 {
+  font-family: Impact, "Arial Black", sans-serif;
+  color: #ffd300;
+}
+
+.tagline {
+  color: #9be7ff;
+  font-style: italic;
+}
+
+/* Navigation and links */
+.retro-nav a,
+.site-footer a {
+  color: #7cfc00;
+  text-decoration: none;
+  font-weight: bold;
+}
+
+.retro-nav a:hover,
+.site-footer a:hover {
+  color: #ffffff;
+  text-decoration: underline;
+}
+
+/* Nested list styling */
+ol li {
+  color: #ffffff;
+  font-weight: bold;
+  margin-bottom: 8px;
+}
+
+ul ul li {
+  color: #9be7ff;
+  font-weight: normal;
+  margin-bottom: 4px;
+}
